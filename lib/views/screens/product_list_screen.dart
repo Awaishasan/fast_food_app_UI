@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/category_model.dart';
-import '../../models/product_model.dart';
+import '../../models/food_model.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../routes/app_routes.dart';
@@ -88,7 +88,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     );
   }
 
-  Widget _buildListTile(BuildContext context, Product product) {
+  Widget _buildListTile(BuildContext context, FoodModel product) {
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -102,7 +102,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             child: Image.network(
-              product.imageUrl,
+              product.image,
               width: 80,
               height: 80,
               fit: BoxFit.cover,

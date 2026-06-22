@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../models/product_model.dart';
+import '../../models/food_model.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 
 class ProductCard extends StatelessWidget {
-  final Product product;
+  final FoodModel product;
   final VoidCallback onTap;
   final VoidCallback onAdd;
 
@@ -41,7 +41,7 @@ class ProductCard extends StatelessWidget {
                         topRight: Radius.circular(AppSpacing.radiusXl),
                       ),
                       image: DecorationImage(
-                        image: NetworkImage(product.imageUrl),
+                        image: NetworkImage(product.image),
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -98,7 +98,7 @@ class ProductCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
-                          '\$${product.price.toStringAsFixed(2)}',
+                          'Rs ${(product.price * 280).toStringAsFixed(0)}',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,

@@ -1,46 +1,71 @@
 import 'package:flutter/foundation.dart';
 import '../models/order_model.dart';
 import '../models/cart_item_model.dart';
+import '../services/order_service.dart';
+import 'auth_viewmodel.dart';
 import 'package:uuid/uuid.dart';
 
 class OrderViewModel extends ChangeNotifier {
-  final List<Order> _orders = [];
+  final OrderService _orderService = OrderService();
+  List<OrderModel> _orders = [];
   bool _isLoading = false;
 
-  List<Order> get orders => [..._orders].reversed.toList(); // Newest first
-  
+  List<OrderModel> get orders => _orders;
   bool get isLoading => _isLoading;
 
-  Future<bool> placeOrder({
-    required List<CartItem> items,
-    required double subtotal,
-    required double deliveryFee,
+  Future<void> fetchUserOrders(AuthViewModel authViewModel) async {
+    final user = authViewModel.currentUser;
+    if (user == null) return;
+
+    _isLoading = true;
+    notifyListeners();
+    try {
+      _orders = await _orderService.getUserOrders(user.uid);
+    } catch (e) {
+      // Handle error
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> placeOrder({
+    required AuthViewModel authViewModel,
+    required List<CartItemModel> items,
     required double total,
     required String deliveryAddress,
+    String paymentMethod = 'Cash on Delivery',
   }) async {
-    if (items.isEmpty) return false;
+    final user = authViewModel.currentUser;
+    if (user == null) return 'User not logged in';
+    if (items.isEmpty) return 'Cart is empty';
     
     _isLoading = true;
     notifyListeners();
     
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 2));
-    
-    final newOrder = Order(
-      id: "ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}",
-      items: List.from(items), // Copy list
-      subtotal: subtotal,
-      deliveryFee: deliveryFee,
-      total: total,
-      date: DateTime.now(),
-      status: 'Pending',
-      deliveryAddress: deliveryAddress,
-    );
-    
-    _orders.add(newOrder);
-    
-    _isLoading = false;
-    notifyListeners();
-    return true;
+    try {
+      final orderId = 'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
+      final newOrder = OrderModel(
+        orderId: orderId,
+        userId: user.uid,
+        items: items,
+        totalPrice: total,
+        deliveryAddress: deliveryAddress,
+        status: 'Pending',
+        createdAt: DateTime.now(),
+      );
+      
+      await _orderService.placeOrder(newOrder);
+      
+      _orders.insert(0, newOrder);
+      
+      _isLoading = false;
+      notifyListeners();
+      return null;
+    } catch (e) {
+      _isLoading = false;
+      notifyListeners();
+      return e.toString();
+    }
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/product_model.dart';
+import '../models/food_model.dart';
 import '../models/category_model.dart';
 
 // Screens
@@ -16,7 +16,9 @@ import '../views/screens/cart_screen.dart';
 import '../views/screens/checkout_screen.dart';
 import '../views/screens/order_success_screen.dart';
 import '../views/screens/profile_screen.dart';
+import '../views/screens/edit_profile_screen.dart';
 import '../views/screens/order_history_screen.dart';
+import '../views/screens/favorites_screen.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -32,7 +34,9 @@ class AppRoutes {
   static const String checkout = '/checkout';
   static const String orderSuccess = '/order_success';
   static const String profile = '/profile';
+  static const String editProfile = '/edit_profile';
   static const String orderHistory = '/order_history';
+  static const String favorites = '/favorites';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -54,7 +58,7 @@ class AppRoutes {
         final category = settings.arguments as Category?;
         return MaterialPageRoute(builder: (_) => ProductListScreen(initialCategory: category));
       case productDetail:
-        final product = settings.arguments as Product;
+        final product = settings.arguments as FoodModel;
         return MaterialPageRoute(builder: (_) => ProductDetailScreen(product: product));
       case cart:
         return MaterialPageRoute(builder: (_) => const CartScreen());
@@ -64,6 +68,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const OrderSuccessScreen());
       case profile:
         return MaterialPageRoute(builder: (_) => const ProfileScreen());
+      case editProfile:
+        return MaterialPageRoute(builder: (_) => const EditProfileScreen());
       case orderHistory:
         return MaterialPageRoute(builder: (_) => const OrderHistoryScreen());
       default:

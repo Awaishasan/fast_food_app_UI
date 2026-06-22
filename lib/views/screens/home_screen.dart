@@ -56,7 +56,9 @@ class HomeScreen extends StatelessWidget {
             child: CircleAvatar(
               radius: 20,
               backgroundImage: NetworkImage(
-                context.watch<AuthViewModel>().currentUser?.profileImageUrl ?? 
+                context.watch<AuthViewModel>().currentUser?.photoUrl != null && 
+                context.watch<AuthViewModel>().currentUser!.photoUrl.isNotEmpty ?
+                context.watch<AuthViewModel>().currentUser!.photoUrl :
                 'https://via.placeholder.com/150',
               ),
             ),
@@ -117,7 +119,7 @@ class HomeScreen extends StatelessWidget {
                       final cat = vm.categories[index];
                       return CategoryCard(
                         category: cat,
-                        isSelected: vm.selectedCategoryId == cat.id,
+                        isSelected: vm.selectedCategory == cat.id,
                         onTap: () => vm.selectCategory(cat.id),
                       );
                     },
@@ -164,6 +166,50 @@ class HomeScreen extends StatelessWidget {
                       },
                       onAdd: () {
                         // context.read<CartViewModel>().addItem(product);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('${product.name} added to cart')),
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            // Recommended Items Header
+            _buildSectionHeader(
+              title: 'Recommended',
+              onSeeAll: () {},
+            ),
+            const SizedBox(height: AppSpacing.md),
+            
+            // Recommended Items Grid
+            Consumer<ProductViewModel>(
+              builder: (context, vm, _) {
+                final recommended = vm.recommendedProducts;
+                return GridView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.75,
+                    crossAxisSpacing: AppSpacing.md,
+                    mainAxisSpacing: AppSpacing.md,
+                  ),
+                  itemCount: recommended.length,
+                  itemBuilder: (context, index) {
+                    final product = recommended[index];
+                    return ProductCard(
+                      product: product,
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context, 
+                          AppRoutes.productDetail,
+                          arguments: product,
+                        );
+                      },
+                      onAdd: () {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('${product.name} added to cart')),
                         );

@@ -51,7 +51,7 @@ class OrderHistoryScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            order.id,
+                            order.orderId,
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                           ),
                           _buildStatusBadge(order.status),
@@ -69,13 +69,13 @@ class OrderHistoryScreen extends StatelessWidget {
                                 style: const TextStyle(color: AppColors.textSecondary),
                               ),
                               Text(
-                                DateFormat('dd MMM yyyy, hh:mm a').format(order.date),
+                                DateFormat('dd MMM yyyy, hh:mm a').format(order.createdAt),
                                 style: const TextStyle(color: AppColors.textLight, fontSize: 12),
                               ),
                             ],
                           ),
                           Text(
-                            '\$${order.total.toStringAsFixed(2)}',
+                            'Rs ${(order.totalPrice * 280).toStringAsFixed(0)}',
                             style: const TextStyle(
                               color: AppColors.primary,
                               fontWeight: FontWeight.bold,

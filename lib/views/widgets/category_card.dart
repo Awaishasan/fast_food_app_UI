@@ -32,15 +32,26 @@ class CategoryCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(AppSpacing.sm),
+              padding: EdgeInsets.all(category.iconPath.startsWith('http') ? 0 : AppSpacing.sm),
               decoration: BoxDecoration(
                 color: isSelected ? Colors.white.withOpacity(0.2) : AppColors.background,
                 shape: BoxShape.circle,
+                image: category.iconPath.startsWith('http')
+                    ? DecorationImage(
+                        image: NetworkImage(category.iconPath),
+                        fit: BoxFit.cover,
+                      )
+                    : null,
               ),
-              child: Text(
-                category.iconPath, // This is an emoji in mock data
-                style: const TextStyle(fontSize: 24),
-              ),
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              child: category.iconPath.startsWith('http')
+                  ? null
+                  : Text(
+                      category.iconPath,
+                      style: const TextStyle(fontSize: 24),
+                    ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(

@@ -6,6 +6,7 @@ import '../../core/constants/app_strings.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../viewmodels/cart_viewmodel.dart';
 import '../../viewmodels/order_viewmodel.dart';
+import '../../viewmodels/auth_viewmodel.dart';
 import '../widgets/app_bar_widget.dart';
 import '../../routes/app_routes.dart';
 
@@ -18,7 +19,18 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   int _selectedPayment = 0; // 0 for Cash, 1 for Card
-  final _addressController = TextEditingController(text: '123 Foodie Street, Burger City, NY 10001');
+  late TextEditingController _addressController;
+
+  @override
+  void initState() {
+    super.initState();
+    // Pre-fill address from user's saved profile
+    final user = context.read<AuthViewModel>().currentUser;
+    final savedAddress = user?.address ?? '';
+    _addressController = TextEditingController(
+      text: savedAddress.isNotEmpty ? savedAddress : '',
+    );
+  }
 
   @override
   void dispose() {
@@ -26,10 +38,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.dispose();
   }
 
+  String _formatPrice(double amount) {
+    // Convert to PKR (approximate rate: 1 USD = 280 PKR)
+    final pkr = amount * 280;
+    return 'Rs ${pkr.toStringAsFixed(0)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final cartVM = context.watch<CartViewModel>();
     final orderVM = context.watch<OrderViewModel>();
+    final authVM = context.watch<AuthViewModel>();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -47,7 +66,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(height: AppSpacing.md),
             _buildAddressCard(),
             const SizedBox(height: AppSpacing.xxl),
-            
+
             // Payment Method
             _buildSectionTitle(AppStrings.paymentMethod),
             const SizedBox(height: AppSpacing.md),
@@ -55,11 +74,35 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(height: AppSpacing.md),
             _buildPaymentMethod(1, AppStrings.creditCard, Icons.credit_card_rounded),
             const SizedBox(height: AppSpacing.xxl),
-            
+
             // Order Summary
             _buildSectionTitle(AppStrings.orderSummary),
             const SizedBox(height: AppSpacing.md),
             _buildSummaryCard(cartVM),
+            const SizedBox(height: 16),
+
+            // Logged in user info badge
+            if (authVM.currentUser != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.person, color: AppColors.primary, size: 18),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Order for: ${authVM.currentUser!.name}',
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -70,16 +113,31 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           text: AppStrings.placeOrder,
           isLoading: orderVM.isLoading,
           onPressed: () async {
-            final success = await orderVM.placeOrder(
+            if (_addressController.text.trim().isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Please enter a delivery address'),
+                  backgroundColor: Colors.red,
+                ),
+              );
+              return;
+            }
+            final error = await orderVM.placeOrder(
+              authViewModel: authVM,
               items: cartVM.items.values.toList(),
-              subtotal: cartVM.subtotal,
-              deliveryFee: cartVM.deliveryFee,
               total: cartVM.total,
-              deliveryAddress: _addressController.text,
+              deliveryAddress: _addressController.text.trim(),
+              paymentMethod: _selectedPayment == 0 ? 'Cash on Delivery' : 'Credit/Debit Card',
             );
-            if (success) {
-              cartVM.clearCart();
-              Navigator.pushNamedAndRemoveUntil(context, AppRoutes.orderSuccess, (route) => false);
+            if (mounted) {
+              if (error == null) {
+                cartVM.clearCart();
+                Navigator.pushNamedAndRemoveUntil(
+                    context, AppRoutes.orderSuccess, (route) => false);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(error), backgroundColor: Colors.red));
+              }
             }
           },
         ),
@@ -100,29 +158,39 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _buildAddressCard() {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppColors.cardShadow,
+        border: Border.all(color: AppColors.primary.withOpacity(0.3), width: 1.5),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.location_on_rounded, color: AppColors.primary, size: 24),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: const Icon(Icons.location_on_rounded, color: AppColors.primary, size: 24),
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: TextField(
               controller: _addressController,
               decoration: const InputDecoration(
+                hintText: 'Enter your delivery address...',
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
+                hintStyle: TextStyle(color: AppColors.textLight),
               ),
-              maxLines: 2,
-              style: const TextStyle(fontSize: 14),
+              maxLines: 3,
+              style: const TextStyle(fontSize: 14, color: AppColors.textPrimary),
             ),
           ),
-          const Icon(Icons.edit_rounded, color: AppColors.textSecondary, size: 18),
+          const Padding(
+            padding: EdgeInsets.only(top: 12),
+            child: Icon(Icons.edit_rounded, color: AppColors.primary, size: 18),
+          ),
         ],
       ),
     );
@@ -175,11 +243,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ),
       child: Column(
         children: [
-          _buildSummaryRow(AppStrings.subtotal, '\$${cartVM.subtotal.toStringAsFixed(2)}'),
+          _buildSummaryRow(AppStrings.subtotal, _formatPrice(cartVM.subtotal)),
           const SizedBox(height: AppSpacing.sm),
-          _buildSummaryRow(AppStrings.deliveryFee, '\$${cartVM.deliveryFee.toStringAsFixed(2)}'),
+          _buildSummaryRow(AppStrings.deliveryFee, _formatPrice(cartVM.deliveryFee)),
           const Divider(height: AppSpacing.xxl),
-          _buildSummaryRow(AppStrings.total, '\$${cartVM.total.toStringAsFixed(2)}', isTotal: true),
+          _buildSummaryRow(AppStrings.total, _formatPrice(cartVM.total), isTotal: true),
         ],
       ),
     );
@@ -201,6 +269,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           style: TextStyle(
             fontSize: isTotal ? 16 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
+            color: isTotal ? AppColors.primary : AppColors.textPrimary,
           ),
         ),
       ],

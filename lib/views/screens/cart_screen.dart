@@ -9,6 +9,11 @@ import '../widgets/empty_state_widget.dart';
 import '../widgets/app_bar_widget.dart';
 import '../../routes/app_routes.dart';
 
+String _formatPKR(double amount) {
+  final pkr = amount * 280;
+  return 'Rs ${pkr.toStringAsFixed(0)}';
+}
+
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
@@ -28,7 +33,7 @@ class CartScreen extends StatelessWidget {
               icon: Icons.shopping_cart_outlined,
               title: AppStrings.cartEmpty,
               description: AppStrings.cartEmptyDesc,
-              buttonText: 'Order Now',
+              buttonText: 'OrderModel Now',
               onButtonTap: () => Navigator.pushReplacementNamed(context, AppRoutes.mainLayout),
             )
           : Column(
@@ -70,13 +75,13 @@ class CartScreen extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            _buildSummaryRow(AppStrings.subtotal, '\$${cartVM.subtotal.toStringAsFixed(2)}'),
+                _buildSummaryRow(AppStrings.subtotal, _formatPKR(cartVM.subtotal)),
             const SizedBox(height: AppSpacing.sm),
-            _buildSummaryRow(AppStrings.deliveryFee, '\$${cartVM.deliveryFee.toStringAsFixed(2)}'),
+            _buildSummaryRow(AppStrings.deliveryFee, _formatPKR(cartVM.deliveryFee)),
             const Divider(height: AppSpacing.xxl),
             _buildSummaryRow(
               AppStrings.total,
-              '\$${cartVM.total.toStringAsFixed(2)}',
+              _formatPKR(cartVM.total),
               isTotal: true,
             ),
             const SizedBox(height: AppSpacing.xl),

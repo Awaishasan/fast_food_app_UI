@@ -34,7 +34,7 @@ class AppStrings {
   static const String goodMorning = 'Good Morning!';
   static const String deliverTo = 'Deliver to';
   static const String searchHint = 'Search food, restaurants...';
-  static const String categories = 'Categories';
+  static const String categories = 'Restaurants';
   static const String featuredDeals = 'Featured Deals';
   static const String popularItems = 'Popular Items';
   static const String seeAll = 'See All';

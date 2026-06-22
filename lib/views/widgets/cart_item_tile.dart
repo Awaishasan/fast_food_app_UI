@@ -4,7 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 
 class CartItemTile extends StatelessWidget {
-  final CartItem cartItem;
+  final CartItemModel cartItem;
   final VoidCallback onAdd;
   final VoidCallback onRemove;
   final VoidCallback onQuantityUpdate;
@@ -33,7 +33,7 @@ class CartItemTile extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             child: Image.network(
-              cartItem.product.imageUrl,
+              cartItem.product.image,
               width: 80,
               height: 80,
               fit: BoxFit.cover,
@@ -55,7 +55,7 @@ class CartItemTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  '\$${cartItem.product.price.toStringAsFixed(2)}',
+                  'Rs ${(cartItem.product.price * 280).toStringAsFixed(0)}',
                   style: const TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,

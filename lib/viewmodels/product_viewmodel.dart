@@ -1,26 +1,51 @@
 import 'package:flutter/foundation.dart' hide Category;
 import '../models/category_model.dart';
-import '../models/product_model.dart';
+import '../models/food_model.dart';
+import '../services/product_service.dart';
 import '../services/mock_data_service.dart';
 
 class ProductViewModel extends ChangeNotifier {
-  List<Product> _allProducts = MockDataService.products;
+  final ProductService _productService = ProductService();
+  
+  List<FoodModel> _allProducts = [];
   List<Category> _categories = MockDataService.categories;
   List<String> _banners = MockDataService.bannerImages;
   
-  String _selectedCategoryId = '';
+  String _selectedCategory = '';
   String _searchQuery = '';
+  bool _isLoading = false;
 
   List<Category> get categories => _categories;
   List<String> get banners => _banners;
+  bool get isLoading => _isLoading;
   
-  String get selectedCategoryId => _selectedCategoryId;
+  String get selectedCategory => _selectedCategory;
+
+  ProductViewModel() {
+    _fetchProducts();
+  }
   
-  void selectCategory(String id) {
-    if (_selectedCategoryId == id) {
-      _selectedCategoryId = ''; // deselect if already selected
+  Future<void> _fetchProducts() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      _allProducts = await _productService.getFoods();
+      if (_allProducts.isEmpty) {
+        _allProducts = MockDataService.products;
+      }
+    } catch (e) {
+      _allProducts = MockDataService.products;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void selectCategory(String category) {
+    if (_selectedCategory == category) {
+      _selectedCategory = ''; // deselect if already selected
     } else {
-      _selectedCategoryId = id;
+      _selectedCategory = category;
     }
     notifyListeners();
   }
@@ -30,28 +55,28 @@ class ProductViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<Product> get products {
-    List<Product> filtered = _allProducts;
+  List<FoodModel> get products {
+    List<FoodModel> filtered = _allProducts;
     
-    if (_selectedCategoryId.isNotEmpty) {
-      filtered = filtered.where((p) => p.categoryId == _selectedCategoryId).toList();
+    if (_selectedCategory.isNotEmpty) {
+      filtered = filtered.where((p) => p.category.toLowerCase() == _selectedCategory.toLowerCase()).toList();
     }
     
     if (_searchQuery.isNotEmpty) {
       filtered = filtered.where((p) => 
         p.name.toLowerCase().contains(_searchQuery) ||
-        p.description.toLowerCase().contains(_searchQuery)
+        p.category.toLowerCase().contains(_searchQuery)
       ).toList();
     }
     
     return filtered;
   }
 
-  List<Product> get featuredProducts {
-    return _allProducts.where((p) => p.isFeatured).toList();
-  }
-
-  List<Product> get popularProducts {
+  List<FoodModel> get popularProducts {
     return _allProducts.where((p) => p.isPopular).toList();
+  }
+  
+  List<FoodModel> get recommendedProducts {
+    return _allProducts.where((p) => !p.isPopular).toList();
   }
 }

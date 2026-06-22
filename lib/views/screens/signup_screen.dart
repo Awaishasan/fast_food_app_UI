@@ -5,6 +5,8 @@ import '../../core/constants/app_strings.dart';
 import '../../core/widgets/custom_button.dart';
 import '../../core/widgets/custom_text_field.dart';
 import '../../routes/app_routes.dart';
+import 'package:provider/provider.dart';
+import '../../viewmodels/auth_viewmodel.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -18,7 +20,6 @@ class _SignupScreenState extends State<SignupScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -28,16 +29,27 @@ class _SignupScreenState extends State<SignupScreen> {
     super.dispose();
   }
 
-  void _signup() {
+  void _signup() async {
     if (_formKey.currentState!.validate()) {
-      setState(() => _isLoading = true);
-      // Simulate signup
-      Future.delayed(const Duration(seconds: 1), () {
-        if (mounted) {
-          setState(() => _isLoading = false);
-          Navigator.pushReplacementNamed(context, AppRoutes.home);
+      final authViewModel = Provider.of<AuthViewModel>(context, listen: false);
+      final error = await authViewModel.signup(
+        _nameController.text.trim(),
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+
+      if (mounted) {
+        if (error == null) {
+          Navigator.pushReplacementNamed(context, AppRoutes.mainLayout);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(error),
+              backgroundColor: Colors.red,
+            ),
+          );
         }
-      });
+      }
     }
   }
 
@@ -106,7 +118,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 CustomButton(
                   text: AppStrings.signup,
                   onPressed: _signup,
-                  isLoading: _isLoading,
+                  isLoading: context.watch<AuthViewModel>().isLoading,
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 Row(

@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import '../models/cart_item_model.dart';
-import '../models/product_model.dart';
+import '../models/food_model.dart';
 
 class CartViewModel extends ChangeNotifier {
-  final Map<String, CartItem> _items = {};
+  final Map<String, CartItemModel> _items = {};
 
-  Map<String, CartItem> get items => {..._items};
+  Map<String, CartItemModel> get items => {..._items};
 
   int get itemCount => _items.length;
 
@@ -21,11 +21,11 @@ class CartViewModel extends ChangeNotifier {
 
   double get total => subtotal + deliveryFee;
 
-  void addItem(Product product) {
+  void addItem(FoodModel product) {
     if (_items.containsKey(product.id)) {
       _items.update(
         product.id,
-        (existingCartItem) => CartItem(
+        (existingCartItem) => CartItemModel(
           id: existingCartItem.id,
           product: existingCartItem.product,
           quantity: existingCartItem.quantity + 1,
@@ -34,7 +34,7 @@ class CartViewModel extends ChangeNotifier {
     } else {
       _items.putIfAbsent(
         product.id,
-        () => CartItem(
+        () => CartItemModel(
           id: DateTime.now().toString(),
           product: product,
           quantity: 1,
@@ -57,7 +57,7 @@ class CartViewModel extends ChangeNotifier {
     } else {
       _items.update(
         productId,
-        (existingCartItem) => CartItem(
+        (existingCartItem) => CartItemModel(
           id: existingCartItem.id,
           product: existingCartItem.product,
           quantity: quantity,

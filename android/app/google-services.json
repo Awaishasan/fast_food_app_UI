@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "516686098332",
+    "project_id": "fastfoodshop-9f30f",
+    "storage_bucket": "fastfoodshop-9f30f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:516686098332:android:b89563ac73471c6a532259",
+        "android_client_info": {
+          "package_name": "com.example.fast_food_shop_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIvm8kXxiLf5tVVeIY8HL1H3rYNulF914"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

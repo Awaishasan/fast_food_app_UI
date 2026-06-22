@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/widgets/custom_button.dart';
-import '../../models/product_model.dart';
+import '../../models/food_model.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../widgets/app_bar_widget.dart';
@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 import '../../viewmodels/cart_viewmodel.dart';
 
 class ProductDetailScreen extends StatefulWidget {
-  final Product product;
+  final FoodModel product;
 
   const ProductDetailScreen({
     super.key,
@@ -60,7 +60,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               child: Hero(
                 tag: 'product-${product.id}',
                 child: Image.network(
-                  product.imageUrl,
+                  product.image,
                   fit: BoxFit.contain,
                 ),
               ),
